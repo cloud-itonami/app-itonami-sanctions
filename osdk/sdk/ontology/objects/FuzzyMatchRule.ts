@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ScreeningEntity } from './ScreeningEntity.js';
+import type { ListUpdateEvent } from './ListUpdateEvent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,40 @@ import type {
 
 export namespace FuzzyMatchRule {
   export type PropertyKeys =
-    | 'algorithmName'
+    | 'algorithm'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'eventId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'normalizationLevel'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'ruleId'
-    | 'thresholdScore'
+    | 'threshold'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly screeningEntities: ScreeningEntity.ObjectSet;
+    readonly screenedEntities: $SingleLinkAccessor<ScreeningEntity>;
+    readonly triggeringEvents: $SingleLinkAccessor<ListUpdateEvent>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AlgorithmName'
+     *   display name: 'Algorithm'
      */
-    readonly algorithmName: $PropType['string'] | undefined;
+    readonly algorithm: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,7 +69,13 @@ export namespace FuzzyMatchRule {
      *
      *   display name: 'EntityId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entityId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EventId'
+     */
+    readonly eventId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +97,27 @@ export namespace FuzzyMatchRule {
     /**
      *   property status: active
      *
-     *   display name: 'NormalizationLevel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly normalizationLevel: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RuleId'
      */
-    readonly ruleId: $PropType['string'] | undefined;
+    readonly ruleId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ThresholdScore'
+     *   display name: 'Threshold'
      */
-    readonly thresholdScore: $PropType['double'] | undefined;
+    readonly threshold: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +151,16 @@ export interface FuzzyMatchRule extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'FuzzyMatchRule';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'ruleId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: FuzzyMatchRule.ObjectSet;
     props: FuzzyMatchRule.Props;
     linksType: FuzzyMatchRule.Links;
     strictProps: FuzzyMatchRule.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'ruleId';
     apiName: 'FuzzyMatchRule';
-    description: 'A configuration rule governing fuzzy name resolution and matching thresholds.';
+    description: 'A configurable rule governing fuzzy name resolution and threshold-based matching between screening entities and designations.';
     displayName: 'Fuzzy Match Rule';
     icon: {
       type: 'blueprint';
@@ -146,24 +169,31 @@ export interface FuzzyMatchRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      screeningEntities: $ObjectMetadata.Link<ScreeningEntity, true>;
+      screenedEntities: $ObjectMetadata.Link<ScreeningEntity, false>;
+      triggeringEvents: $ObjectMetadata.Link<ListUpdateEvent, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'ruleId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AlgorithmName'
+       *   display name: 'Algorithm'
        */
-      algorithmName: $PropertyDef<'string', 'nullable', 'single'>;
+      algorithm: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -181,7 +211,13 @@ export interface FuzzyMatchRule extends $ObjectTypeDefinition {
        *
        *   display name: 'EntityId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EventId'
+       */
+      eventId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +239,27 @@ export interface FuzzyMatchRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NormalizationLevel'
+       *   display name: 'OntologyVerificationState'
        */
-      normalizationLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RuleId'
        */
-      ruleId: $PropertyDef<'string', 'nullable', 'single'>;
+      ruleId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ThresholdScore'
+       *   display name: 'Threshold'
        */
-      thresholdScore: $PropertyDef<'double', 'nullable', 'single'>;
+      threshold: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +275,7 @@ export interface FuzzyMatchRule extends $ObjectTypeDefinition {
     };
     rid: 'ri.FuzzyMatchRule';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'ruleId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +285,7 @@ export const FuzzyMatchRule = {
   type: 'object',
   apiName: 'FuzzyMatchRule',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'ruleId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.FuzzyMatchRule',

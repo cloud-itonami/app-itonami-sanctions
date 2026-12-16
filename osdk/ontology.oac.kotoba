@@ -2,107 +2,126 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.sanctionslistscreening.ontology
+(ontology cloud.itonami.sanctionsscreening.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-sanctions")
-  (:iri-base "https://itonami.cloud/ns/sanctions-list-screening#")
+  (:iri-base "https://itonami.cloud/ns/sanctions-screening#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :sanctions-list-screening/SanctionsDesignation
+  (class :sanctions-screening/SanctionsDesignation
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-list-screening/DomainGovernedArtifact])
-    (:primary-key :sanctions-list-screening/entityId)
-    (:required [:sanctions-list-screening/entityId :sanctions-list-screening/designationId :sanctions-list-screening/authorityCode :sanctions-list-screening/listedName :sanctions-list-screening/alternateNames :sanctions-list-screening/designationDate :sanctions-list-screening/sanctionsProgram])
-    (:invariant "Every SanctionsDesignation must reference exactly one authorityCode from the set {OFAC, EU, UN, MOF, UK, AU, CA}.")
-    (:meaning "governs"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sanctions-screening/entityId)
+    (:required [:sanctions-screening/entityId :sanctions-screening/sourceList :sanctions-screening/designationDate :sanctions-screening/sanctionsProgram :sanctions-screening/isActive :sanctions-screening/eventId])
+    (:invariant "A SanctionsDesignation may only be admitted when its validationDigest matches the source list digest and executionMode is VALIDATE_AND_EXECU")
+    (:meaning "governed-admission"))
 
-  (class :sanctions-list-screening/ScreeningEntity
+  (class :sanctions-screening/ScreeningEntity
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-list-screening/DomainGovernedArtifact])
-    (:primary-key :sanctions-list-screening/entityId)
-    (:required [:sanctions-list-screening/entityId :sanctions-list-screening/screeningEntityId :sanctions-list-screening/entityName :sanctions-list-screening/jurisdiction :sanctions-list-screening/matchScore :sanctions-list-screening/screeningTimestamp :sanctions-list-screening/isCleared])
-    (:invariant "A ScreeningEntity with matchScore > 0.85 and isCleared = false must be linked to a ComplianceReport with highConfidenceHits >= 1.")
-    (:meaning "determines"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sanctions-screening/entityId)
+    (:required [:sanctions-screening/entityId :sanctions-screening/legalName :sanctions-screening/jurisdiction :sanctions-screening/screeningScore :sanctions-screening/lastScreenedAt])
+    (:invariant "A ScreeningEntity with egressPermitted=false must not produce outbound artifacts until all linked designations are resolved or waived.")
+    (:meaning "egress-gate"))
 
-  (class :sanctions-list-screening/ComplianceReport
+  (class :sanctions-screening/FuzzyMatchRule
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-list-screening/DomainGovernedArtifact])
-    (:primary-key :sanctions-list-screening/entityId)
-    (:required [:sanctions-list-screening/entityId :sanctions-list-screening/reportId :sanctions-list-screening/reportTitle :sanctions-list-screening/generatedAt :sanctions-list-screening/totalHits :sanctions-list-screening/highConfidenceHits :sanctions-list-screening/reportStatus])
-    (:invariant "A ListUpdateEvent with isProcessed = false must not have any linked SanctionsDesignation with isActive = true.")
-    (:meaning "propagates"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sanctions-screening/ruleId)
+    (:required [:sanctions-screening/ruleId :sanctions-screening/algorithm :sanctions-screening/threshold :sanctions-screening/isActive :sanctions-screening/entityId :sanctions-screening/eventId])
+    (:invariant "A FuzzyMatchRule must remain in VALIDATE_ONLY mode until its threshold is reviewed and executionMode is explicitly promoted.")
+    (:meaning "execution-mode"))
 
-  (class :sanctions-list-screening/ListUpdateEvent
+  (class :sanctions-screening/ListUpdateEvent
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-list-screening/DomainGovernedArtifact])
-    (:primary-key :sanctions-list-screening/entityId)
-    (:required [:sanctions-list-screening/entityId :sanctions-list-screening/eventId :sanctions-list-screening/changeType :sanctions-list-screening/sourceAuthority :sanctions-list-screening/eventTimestamp :sanctions-list-screening/affectedDesignationIds :sanctions-list-screening/isProcessed])
-    (:invariant "A FuzzyMatchRule with isActive = false must not be linked to any ScreeningEntity with screeningTimestamp after the rule's last modification.")
-    (:meaning "constrains"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sanctions-screening/eventId)
+    (:required [:sanctions-screening/eventId :sanctions-screening/sourceList :sanctions-screening/changeType :sanctions-screening/occurredAt :sanctions-screening/affectedEntityCount])
+    (:invariant "A ListUpdateEvent must propagate to all linked SanctionsDesignations before any ComplianceReport referencing those designations is generated")
+    (:meaning "event-sourcing"))
 
-  (class :sanctions-list-screening/FuzzyMatchRule
+  (class :sanctions-screening/ComplianceReport
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-list-screening/DomainGovernedArtifact])
-    (:primary-key :sanctions-list-screening/entityId)
-    (:required [:sanctions-list-screening/entityId :sanctions-list-screening/ruleId :sanctions-list-screening/algorithmName :sanctions-list-screening/thresholdScore :sanctions-list-screening/normalizationLevel :sanctions-list-screening/isActive])
-    (:invariant "A ComplianceReport with reportStatus = 'final' must have totalHits >= 0 and generatedAt set.")
-    (:meaning "validates"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sanctions-screening/reportId)
+    (:required [:sanctions-screening/reportId :sanctions-screening/generatedAt :sanctions-screening/totalEntitiesScreened :sanctions-screening/matchCount :sanctions-screening/entityId])
+    (:invariant "A ComplianceReport's validationDigest must be recomputed whenever any linked ScreeningEntity's screeningScore changes after generation.")
+    (:meaning "digest-binding"))
 
-  (relation :sanctions-list-screening/designationOfEntity
-    (:from :sanctions-list-screening/SanctionsDesignation)
-    (:to :sanctions-list-screening/ScreeningEntity)
-    (:foreign-key :sanctions-list-screening/entityId))
+  (relation :sanctions-screening/designatedEntity
+    (:from :sanctions-screening/ScreeningEntity)
+    (:to :sanctions-screening/SanctionsDesignation)
+    (:foreign-key :sanctions-screening/entityId))
 
-  (relation :sanctions-list-screening/reportCoversScreening
-    (:from :sanctions-list-screening/ComplianceReport)
-    (:to :sanctions-list-screening/ScreeningEntity)
-    (:foreign-key :sanctions-list-screening/entityId))
+  (relation :sanctions-screening/appliedMatchRule
+    (:from :sanctions-screening/ScreeningEntity)
+    (:to :sanctions-screening/FuzzyMatchRule)
+    (:foreign-key :sanctions-screening/entityId))
 
-  (relation :sanctions-list-screening/updateAffectsDesignation
-    (:from :sanctions-list-screening/ListUpdateEvent)
-    (:to :sanctions-list-screening/SanctionsDesignation)
-    (:foreign-key :sanctions-list-screening/entityId))
+  (relation :sanctions-screening/triggeredUpdate
+    (:from :sanctions-screening/ListUpdateEvent)
+    (:to :sanctions-screening/SanctionsDesignation)
+    (:foreign-key :sanctions-screening/eventId))
 
-  (relation :sanctions-list-screening/ruleAppliedToScreening
-    (:from :sanctions-list-screening/FuzzyMatchRule)
-    (:to :sanctions-list-screening/ScreeningEntity)
-    (:foreign-key :sanctions-list-screening/entityId))
+  (relation :sanctions-screening/producedReport
+    (:from :sanctions-screening/ScreeningEntity)
+    (:to :sanctions-screening/ComplianceReport)
+    (:foreign-key :sanctions-screening/entityId))
 
-  (relation :sanctions-list-screening/reportSummarizesUpdates
-    (:from :sanctions-list-screening/ComplianceReport)
-    (:to :sanctions-list-screening/ListUpdateEvent)
-    (:foreign-key :sanctions-list-screening/entityId))
+  (relation :sanctions-screening/governedRule
+    (:from :sanctions-screening/ListUpdateEvent)
+    (:to :sanctions-screening/FuzzyMatchRule)
+    (:foreign-key :sanctions-screening/eventId))
 
-  (action :sanctions-list-screening/ingest-designation
-    (:target :sanctions-list-screening/SanctionsDesignation)
+  (cross-relation :sanctions-screening/sanctionsScreeningToRepositoryAnchor
+    (:from :sanctions-screening/SanctionsDesignation)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :sanctions-screening/repositoryAnchorId))
+
+  (cross-relation :sanctions-screening/sanctionsScreeningToCanonicalParent
+    (:from :sanctions-screening/SanctionsDesignation)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :sanctions-screening/canonicalTargetId))
+
+  (action :sanctions-screening/ingest-designation
+    (:target :sanctions-screening/SanctionsDesignation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create or update a sanctions designation record from an authority feed."))
+    (:meaning "Import a new sanctions designation from a source list into the ontology with validation digest computation."))
 
-  (action :sanctions-list-screening/run-screening
-    (:target :sanctions-list-screening/ScreeningEntity)
+  (action :sanctions-screening/run-screening
+    (:target :sanctions-screening/ScreeningEntity)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Execute a screening pass against consolidated sanctions lists for an entity."))
+    (:meaning "Execute a screening pass against all active designations using configured fuzzy match rules."))
 
-  (action :sanctions-list-screening/generate-compliance-report
-    (:target :sanctions-list-screening/ComplianceReport)
+  (action :sanctions-screening/process-list-update
+    (:target :sanctions-screening/ListUpdateEvent)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Produce a compliance report summarizing recent screening results and hits."))
+    (:meaning "Apply a detected sanctions list change and trigger re-screening of affected entities."))
 
-  (action :sanctions-list-screening/process-list-update
-    (:target :sanctions-list-screening/ListUpdateEvent)
+  (action :sanctions-screening/generate-compliance-report
+    (:target :sanctions-screening/ComplianceReport)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a list update event as processed and propagate changes to designations."))
+    (:meaning "Produce a compliance report summarizing screening results, match findings, and egress posture for a defined entity scope."))
 
-  (action :sanctions-list-screening/activate-match-rule
-    (:target :sanctions-list-screening/FuzzyMatchRule)
+  (action :sanctions-screening/activate-match-rule
+    (:target :sanctions-screening/FuzzyMatchRule)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Enable or disable a fuzzy matching rule for use in screening."))
+    (:meaning "Enable a fuzzy match rule for use in subsequent screening runs, transitioning from VALIDATE_ONLY to VALIDATE_AND_EXECUTE."))
 
 )

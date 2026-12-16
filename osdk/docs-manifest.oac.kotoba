@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-sanctions
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.sanctionsscreening.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-sanctions")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 965)
+    (:md/sha256 "4ec2ac881c3e4070c0db6335dbcbcc7309c2135e59b26cfb2b5be58f88127299"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 7365)
+    (:md/sha256 "bfc900af3668dd12172a999fff63502e5d81b542071602111a393b2c9b51424d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/adr/0001-what-this-repository-deploys.md")
+    (:md/role :adr)
+    (:md/bytes 4847)
+    (:md/sha256 "ad302313dc8ca15e72ebaaff14d49817f70d887e0a3d96915cff92192151be00"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 10926)
+    (:md/sha256 "b754bad0979d6857819029eb2eb3e84225e7bf8d60db980e24107c2117d15f4f"))
+
+)

@@ -2,8 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SanctionsDesignation } from './SanctionsDesignation.js';
-import type { ComplianceReport } from './ComplianceReport.js';
 import type { FuzzyMatchRule } from './FuzzyMatchRule.js';
+import type { ComplianceReport } from './ComplianceReport.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +19,34 @@ import type {
 
 export namespace ScreeningEntity {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'entityName'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCleared'
     | 'jurisdiction'
-    | 'matchScore'
-    | 'screeningEntityId'
-    | 'screeningTimestamp'
+    | 'lastScreenedAt'
+    | 'legalName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'screeningScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appliedRule: $SingleLinkAccessor<FuzzyMatchRule>;
-    readonly coveringReport: $SingleLinkAccessor<ComplianceReport>;
-    readonly designation: $SingleLinkAccessor<SanctionsDesignation>;
+    readonly appliedRules: FuzzyMatchRule.ObjectSet;
+    readonly designations: SanctionsDesignation.ObjectSet;
+    readonly reports: ComplianceReport.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,12 +68,6 @@ export namespace ScreeningEntity {
     /**
      *   property status: active
      *
-     *   display name: 'EntityName'
-     */
-    readonly entityName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -79,33 +80,39 @@ export namespace ScreeningEntity {
     /**
      *   property status: active
      *
-     *   display name: 'IsCleared'
-     */
-    readonly isCleared: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'Jurisdiction'
      */
     readonly jurisdiction: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MatchScore'
+     *   display name: 'LastScreenedAt'
      */
-    readonly matchScore: $PropType['double'] | undefined;
+    readonly lastScreenedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScreeningEntityId'
+     *   display name: 'LegalName'
      */
-    readonly screeningEntityId: $PropType['string'] | undefined;
+    readonly legalName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScreeningTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly screeningTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScreeningScore'
+     */
+    readonly screeningScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -157,20 +164,26 @@ export interface ScreeningEntity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appliedRule: $ObjectMetadata.Link<FuzzyMatchRule, false>;
-      coveringReport: $ObjectMetadata.Link<ComplianceReport, false>;
-      designation: $ObjectMetadata.Link<SanctionsDesignation, false>;
+      appliedRules: $ObjectMetadata.Link<FuzzyMatchRule, true>;
+      designations: $ObjectMetadata.Link<SanctionsDesignation, true>;
+      reports: $ObjectMetadata.Link<ComplianceReport, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,12 +205,6 @@ export interface ScreeningEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityName'
-       */
-      entityName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,33 +217,39 @@ export interface ScreeningEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCleared'
-       */
-      isCleared: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'Jurisdiction'
        */
       jurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MatchScore'
+       *   display name: 'LastScreenedAt'
        */
-      matchScore: $PropertyDef<'double', 'nullable', 'single'>;
+      lastScreenedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScreeningEntityId'
+       *   display name: 'LegalName'
        */
-      screeningEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      legalName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScreeningTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      screeningTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScreeningScore'
+       */
+      screeningScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

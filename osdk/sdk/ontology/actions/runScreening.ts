@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runScreening {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,12 +35,6 @@ export namespace runScreening {
       nullable: false;
       type: 'string';
     };
-    entityName: {
-      displayName: 'EntityName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,35 +47,41 @@ export namespace runScreening {
       nullable: false;
       type: 'string';
     };
-    isCleared: {
-      displayName: 'IsCleared';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     jurisdiction: {
       displayName: 'Jurisdiction';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    matchScore: {
-      displayName: 'MatchScore';
+    lastScreenedAt: {
+      displayName: 'LastScreenedAt';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'timestamp';
     };
-    screeningEntityId: {
-      displayName: 'ScreeningEntityId';
+    legalName: {
+      displayName: 'LegalName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    screeningTimestamp: {
-      displayName: 'ScreeningTimestamp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    screeningScore: {
+      displayName: 'ScreeningScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +98,32 @@ export namespace runScreening {
   };
 
   /**
-   * Execute a screening pass against consolidated sanctions lists for an entity.
+   * Execute a screening pass against all active designations using configured fuzzy match rules.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entityName: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCleared?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly jurisdiction: ActionParam.PrimitiveType<'string'>;
 
-    readonly matchScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly lastScreenedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly screeningEntityId: ActionParam.PrimitiveType<'string'>;
+    readonly legalName: ActionParam.PrimitiveType<'string'>;
 
-    readonly screeningTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly screeningScore: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace runScreening {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute a screening pass against consolidated sanctions lists for an entity.
+     * Execute a screening pass against all active designations using configured fuzzy match rules.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runScreening.Params,
@@ -140,30 +148,31 @@ export namespace runScreening {
 }
 
 /**
- * Execute a screening pass against consolidated sanctions lists for an entity.
+ * Execute a screening pass against all active designations using configured fuzzy match rules.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} entityName
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCleared]
  * @param {ActionParam.PrimitiveType<"string">} jurisdiction
- * @param {ActionParam.PrimitiveType<"double">} [matchScore]
- * @param {ActionParam.PrimitiveType<"string">} screeningEntityId
- * @param {ActionParam.PrimitiveType<"timestamp">} [screeningTimestamp]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastScreenedAt]
+ * @param {ActionParam.PrimitiveType<"string">} legalName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} screeningScore
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runScreening extends ActionDefinition<runScreening.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runScreening';
-    description: 'Execute a screening pass against consolidated sanctions lists for an entity.';
+    description: 'Execute a screening pass against all active designations using configured fuzzy match rules.';
     displayName: 'Run Screening';
     modifiedEntities: {
       ScreeningEntity: {

@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ComplianceReport,
   FuzzyMatchRule,
+  RepositoryAnchor,
   ListUpdateEvent,
+  SekaiShushuDomain,
   SanctionsDesignation,
   ScreeningEntity,
 } from './ontology/objects.js';

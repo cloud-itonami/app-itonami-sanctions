@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateComplianceReport {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -26,7 +32,7 @@ export namespace generateComplianceReport {
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     executionMode: {
@@ -47,11 +53,17 @@ export namespace generateComplianceReport {
       nullable: false;
       type: 'string';
     };
-    highConfidenceHits: {
-      displayName: 'HighConfidenceHits';
+    matchCount: {
+      displayName: 'MatchCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     reportId: {
       displayName: 'ReportId';
@@ -59,22 +71,16 @@ export namespace generateComplianceReport {
       nullable: false;
       type: 'string';
     };
-    reportStatus: {
-      displayName: 'ReportStatus';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    reportTitle: {
-      displayName: 'ReportTitle';
+    totalEntitiesScreened: {
+      displayName: 'TotalEntitiesScreened';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    totalHits: {
-      displayName: 'TotalHits';
-      multiplicity: false;
-      nullable: true;
       type: 'integer';
     };
     updatedAt: {
@@ -92,14 +98,16 @@ export namespace generateComplianceReport {
   };
 
   /**
-   * Produce a compliance report summarizing recent screening results and hits.
+   * Produce a compliance report summarizing screening results, match findings, and egress posture for a defined entity scope.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -107,15 +115,15 @@ export namespace generateComplianceReport {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly highConfidenceHits?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly matchCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly reportId: ActionParam.PrimitiveType<'string'>;
 
-    readonly reportStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reportTitle: ActionParam.PrimitiveType<'string'>;
-
-    readonly totalHits?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly totalEntitiesScreened: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace generateComplianceReport {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produce a compliance report summarizing recent screening results and hits.
+     * Produce a compliance report summarizing screening results, match findings, and egress posture for a defined entity scope.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateComplianceReport.Params,
@@ -140,30 +148,31 @@ export namespace generateComplianceReport {
 }
 
 /**
- * Produce a compliance report summarizing recent screening results and hits.
+ * Produce a compliance report summarizing screening results, match findings, and egress posture for a defined entity scope.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} [entityId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} generatedAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [highConfidenceHits]
+ * @param {ActionParam.PrimitiveType<"integer">} matchCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} reportId
- * @param {ActionParam.PrimitiveType<"string">} [reportStatus]
- * @param {ActionParam.PrimitiveType<"string">} reportTitle
- * @param {ActionParam.PrimitiveType<"integer">} [totalHits]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} totalEntitiesScreened
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateComplianceReport extends ActionDefinition<generateComplianceReport.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateComplianceReport';
-    description: 'Produce a compliance report summarizing recent screening results and hits.';
+    description: 'Produce a compliance report summarizing screening results, match findings, and egress posture for a defined entity scope.';
     displayName: 'Generate Compliance Report';
     modifiedEntities: {
       ComplianceReport: {

@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ScreeningEntity } from './ScreeningEntity.js';
 import type { ListUpdateEvent } from './ListUpdateEvent.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,38 +20,36 @@ import type {
 
 export namespace SanctionsDesignation {
   export type PropertyKeys =
-    | 'alternateNames'
-    | 'authorityCode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'designationDate'
-    | 'designationId'
     | 'egressPermitted'
     | 'entityId'
+    | 'eventId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'listedName'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sanctionsProgram'
+    | 'sourceList'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly affectingUpdate: $SingleLinkAccessor<ListUpdateEvent>;
-    readonly screeningEntities: ScreeningEntity.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly screenedEntities: $SingleLinkAccessor<ScreeningEntity>;
+    readonly triggeringEvents: $SingleLinkAccessor<ListUpdateEvent>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AlternateNames'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly alternateNames: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'AuthorityCode'
-     */
-    readonly authorityCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,12 +65,6 @@ export namespace SanctionsDesignation {
     /**
      *   property status: active
      *
-     *   display name: 'DesignationId'
-     */
-    readonly designationId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
@@ -80,6 +74,12 @@ export namespace SanctionsDesignation {
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EventId'
+     */
+    readonly eventId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +95,33 @@ export namespace SanctionsDesignation {
     /**
      *   property status: active
      *
-     *   display name: 'ListedName'
+     *   display name: 'IsActive'
      */
-    readonly listedName: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SanctionsProgram'
      */
     readonly sanctionsProgram: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceList'
+     */
+    readonly sourceList: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +164,7 @@ export interface SanctionsDesignation extends $ObjectTypeDefinition {
     strictProps: SanctionsDesignation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SanctionsDesignation';
-    description: 'A single sanctions listing entry from any of the supported authorities (OFAC, EU, UN, JP-MOF, UK, AU, CA).';
+    description: 'A single sanctions designation entry from a consolidated list (OFAC, EU, UN, JP-MOF, UK, AU, CA).';
     displayName: 'Sanctions Designation';
     icon: {
       type: 'blueprint';
@@ -155,14 +173,16 @@ export interface SanctionsDesignation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectingUpdate: $ObjectMetadata.Link<ListUpdateEvent, false>;
-      screeningEntities: $ObjectMetadata.Link<ScreeningEntity, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      screenedEntities: $ObjectMetadata.Link<ScreeningEntity, false>;
+      triggeringEvents: $ObjectMetadata.Link<ListUpdateEvent, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,15 +191,9 @@ export interface SanctionsDesignation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AlternateNames'
+       *   display name: 'CanonicalTargetId'
        */
-      alternateNames: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'AuthorityCode'
-       */
-      authorityCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,12 +209,6 @@ export interface SanctionsDesignation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DesignationId'
-       */
-      designationId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
@@ -210,6 +218,12 @@ export interface SanctionsDesignation extends $ObjectTypeDefinition {
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EventId'
+       */
+      eventId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +239,33 @@ export interface SanctionsDesignation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ListedName'
+       *   display name: 'IsActive'
        */
-      listedName: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SanctionsProgram'
        */
       sanctionsProgram: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceList'
+       */
+      sourceList: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
