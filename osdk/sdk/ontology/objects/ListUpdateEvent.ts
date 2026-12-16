@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SanctionsDesignation } from './SanctionsDesignation.js';
-import type { ComplianceReport } from './ComplianceReport.js';
+import type { FuzzyMatchRule } from './FuzzyMatchRule.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +18,39 @@ import type {
 
 export namespace ListUpdateEvent {
   export type PropertyKeys =
-    | 'affectedDesignationIds'
+    | 'affectedEntityCount'
+    | 'canonicalTargetId'
     | 'changeType'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'eventId'
-    | 'eventTimestamp'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isProcessed'
-    | 'sourceAuthority'
+    | 'occurredAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceList'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly designations: SanctionsDesignation.ObjectSet;
-    readonly summarizingReport: $SingleLinkAccessor<ComplianceReport>;
+    readonly affectedDesignations: SanctionsDesignation.ObjectSet;
+    readonly governedRules: FuzzyMatchRule.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AffectedDesignationIds'
+     *   display name: 'AffectedEntityCount'
      */
-    readonly affectedDesignationIds: $PropType['string'] | undefined;
+    readonly affectedEntityCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,21 +72,9 @@ export namespace ListUpdateEvent {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'EventId'
      */
-    readonly eventId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EventTimestamp'
-     */
-    readonly eventTimestamp: $PropType['timestamp'] | undefined;
+    readonly eventId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -95,15 +90,27 @@ export namespace ListUpdateEvent {
     /**
      *   property status: active
      *
-     *   display name: 'IsProcessed'
+     *   display name: 'OccurredAt'
      */
-    readonly isProcessed: $PropType['boolean'] | undefined;
+    readonly occurredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceAuthority'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceAuthority: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceList'
+     */
+    readonly sourceList: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +144,16 @@ export interface ListUpdateEvent extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ListUpdateEvent';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'eventId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ListUpdateEvent.ObjectSet;
     props: ListUpdateEvent.Props;
     linksType: ListUpdateEvent.Links;
     strictProps: ListUpdateEvent.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'eventId';
     apiName: 'ListUpdateEvent';
-    description: 'An event capturing a change to a sanctions list (addition, removal, or modification).';
+    description: 'An event representing a change to a sanctions list, triggering re-screening of affected entities.';
     displayName: 'List Update Event';
     icon: {
       type: 'blueprint';
@@ -155,25 +162,31 @@ export interface ListUpdateEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      designations: $ObjectMetadata.Link<SanctionsDesignation, true>;
-      summarizingReport: $ObjectMetadata.Link<ComplianceReport, false>;
+      affectedDesignations: $ObjectMetadata.Link<SanctionsDesignation, true>;
+      governedRules: $ObjectMetadata.Link<FuzzyMatchRule, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'eventId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AffectedDesignationIds'
+       *   display name: 'AffectedEntityCount'
        */
-      affectedDesignationIds: $PropertyDef<'string', 'nullable', 'single'>;
+      affectedEntityCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,21 +208,9 @@ export interface ListUpdateEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EventId'
        */
-      eventId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EventTimestamp'
-       */
-      eventTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      eventId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +226,27 @@ export interface ListUpdateEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsProcessed'
+       *   display name: 'OccurredAt'
        */
-      isProcessed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      occurredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceAuthority'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceAuthority: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceList'
+       */
+      sourceList: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +262,7 @@ export interface ListUpdateEvent extends $ObjectTypeDefinition {
     };
     rid: 'ri.ListUpdateEvent';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'eventId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +272,7 @@ export const ListUpdateEvent = {
   type: 'object',
   apiName: 'ListUpdateEvent',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'eventId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ListUpdateEvent',

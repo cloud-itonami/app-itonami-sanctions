@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateMatchRule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    algorithmName: {
-      displayName: 'AlgorithmName';
+    algorithm: {
+      displayName: 'Algorithm';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -32,7 +38,13 @@ export namespace activateMatchRule {
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    eventId: {
+      displayName: 'EventId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     executionMode: {
@@ -50,11 +62,17 @@ export namespace activateMatchRule {
     isActive: {
       displayName: 'IsActive';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    normalizationLevel: {
-      displayName: 'NormalizationLevel';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -65,8 +83,8 @@ export namespace activateMatchRule {
       nullable: false;
       type: 'string';
     };
-    thresholdScore: {
-      displayName: 'ThresholdScore';
+    threshold: {
+      displayName: 'Threshold';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -86,28 +104,34 @@ export namespace activateMatchRule {
   };
 
   /**
-   * Enable or disable a fuzzy matching rule for use in screening.
+   * Enable a fuzzy match rule for use in subsequent screening runs, transitioning from VALIDATE_ONLY to VALIDATE_AND_EXECUTE.
    */
   export interface Params {
-    readonly algorithmName: ActionParam.PrimitiveType<'string'>;
+    readonly algorithm: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly eventId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly normalizationLevel?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly ruleId: ActionParam.PrimitiveType<'string'>;
 
-    readonly thresholdScore: ActionParam.PrimitiveType<'double'>;
+    readonly threshold: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace activateMatchRule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enable or disable a fuzzy matching rule for use in screening.
+     * Enable a fuzzy match rule for use in subsequent screening runs, transitioning from VALIDATE_ONLY to VALIDATE_AND_EXECUTE.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateMatchRule.Params,
@@ -132,29 +156,32 @@ export namespace activateMatchRule {
 }
 
 /**
- * Enable or disable a fuzzy matching rule for use in screening.
+ * Enable a fuzzy match rule for use in subsequent screening runs, transitioning from VALIDATE_ONLY to VALIDATE_AND_EXECUTE.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} algorithmName
+ * @param {ActionParam.PrimitiveType<"string">} algorithm
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} [entityId]
+ * @param {ActionParam.PrimitiveType<"string">} [eventId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} [normalizationLevel]
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} ruleId
- * @param {ActionParam.PrimitiveType<"double">} thresholdScore
+ * @param {ActionParam.PrimitiveType<"double">} threshold
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateMatchRule extends ActionDefinition<activateMatchRule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateMatchRule';
-    description: 'Enable or disable a fuzzy matching rule for use in screening.';
+    description: 'Enable a fuzzy match rule for use in subsequent screening runs, transitioning from VALIDATE_ONLY to VALIDATE_AND_EXECUTE.';
     displayName: 'Activate Match Rule';
     modifiedEntities: {
       FuzzyMatchRule: {

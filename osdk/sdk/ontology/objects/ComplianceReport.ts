@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ScreeningEntity } from './ScreeningEntity.js';
-import type { ListUpdateEvent } from './ListUpdateEvent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +17,32 @@ import type {
 
 export namespace ComplianceReport {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'generatedAt'
     | 'governanceStatus'
-    | 'highConfidenceHits'
+    | 'matchCount'
+    | 'ontologyVerificationState'
     | 'reportId'
-    | 'reportStatus'
-    | 'reportTitle'
-    | 'totalHits'
+    | 'repositoryAnchorId'
+    | 'totalEntitiesScreened'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly screeningEntities: ScreeningEntity.ObjectSet;
-    readonly updateEvents: ListUpdateEvent.ObjectSet;
+    readonly screenedEntities: $SingleLinkAccessor<ScreeningEntity>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,7 +60,7 @@ export namespace ComplianceReport {
      *
      *   display name: 'EntityId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,33 +82,33 @@ export namespace ComplianceReport {
     /**
      *   property status: active
      *
-     *   display name: 'HighConfidenceHits'
+     *   display name: 'MatchCount'
      */
-    readonly highConfidenceHits: $PropType['integer'] | undefined;
+    readonly matchCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ReportId'
      */
-    readonly reportId: $PropType['string'] | undefined;
+    readonly reportId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ReportStatus'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reportStatus: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReportTitle'
+     *   display name: 'TotalEntitiesScreened'
      */
-    readonly reportTitle: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalHits'
-     */
-    readonly totalHits: $PropType['integer'] | undefined;
+    readonly totalEntitiesScreened: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +142,16 @@ export interface ComplianceReport extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ComplianceReport';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'reportId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ComplianceReport.ObjectSet;
     props: ComplianceReport.Props;
     linksType: ComplianceReport.Links;
     strictProps: ComplianceReport.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'reportId';
     apiName: 'ComplianceReport';
-    description: 'A generated compliance report summarizing screening results and potential matches.';
+    description: 'A generated report summarizing screening results, match findings, and compliance posture for a defined scope.';
     displayName: 'Compliance Report';
     icon: {
       type: 'blueprint';
@@ -155,19 +160,24 @@ export interface ComplianceReport extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      screeningEntities: $ObjectMetadata.Link<ScreeningEntity, true>;
-      updateEvents: $ObjectMetadata.Link<ListUpdateEvent, true>;
+      screenedEntities: $ObjectMetadata.Link<ScreeningEntity, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'reportId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,7 +195,7 @@ export interface ComplianceReport extends $ObjectTypeDefinition {
        *
        *   display name: 'EntityId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +217,33 @@ export interface ComplianceReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HighConfidenceHits'
+       *   display name: 'MatchCount'
        */
-      highConfidenceHits: $PropertyDef<'integer', 'nullable', 'single'>;
+      matchCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ReportId'
        */
-      reportId: $PropertyDef<'string', 'nullable', 'single'>;
+      reportId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReportStatus'
+       *   display name: 'RepositoryAnchorId'
        */
-      reportStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReportTitle'
+       *   display name: 'TotalEntitiesScreened'
        */
-      reportTitle: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalHits'
-       */
-      totalHits: $PropertyDef<'integer', 'nullable', 'single'>;
+      totalEntitiesScreened: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +259,7 @@ export interface ComplianceReport extends $ObjectTypeDefinition {
     };
     rid: 'ri.ComplianceReport';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'reportId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +269,7 @@ export const ComplianceReport = {
   type: 'object',
   apiName: 'ComplianceReport',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'reportId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ComplianceReport',
